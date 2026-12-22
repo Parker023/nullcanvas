@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/nullcanvas}
+    username: ${DB_USERNAME:nullcanvas}
+    password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 5
+      connection-timeout: 15000
+  jpa:
+    hibernate:
+      ddl-auto: update
+  sql:
+    init:
+      mode: NEVER
+
+server:
+  port: ${PORT:8080}
+
+app:
+  frontend-url: ${FRONTEND_URL:https://nullcanvas.pages.dev}
+  storage:
+    provider: minis3
+  minis3:
+    endpoint: ${MINIS3_ENDPOINT:http://127.0.0.1:2399/storage/minis3}
+    api-key: ${MINIS3_API_KEY}
+    bucket-name: ${MINIS3_BUCKET_NAME:nullcanvas-assets}
+  public-api-url: ${PUBLIC_API_URL:http://127.0.0.1:8080}

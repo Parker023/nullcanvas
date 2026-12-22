@@ -1,0 +1,58 @@
+name: AWS stack (terraform)
+
+# Manually triggered — from the GitHub mobile app: Actions -> "AWS stack
+# (terraform)" -> Run workflow -> pick apply or destroy.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "apply = stand the AWS stack up, destroy = tear it down"
+        type: choice
+        options:
+          - apply
+          - destroy
+        default: apply
+
+permissions:
+  contents: read
+
+# Never let an apply and a destroy run at the same time.
+concurrency:
+  group: aws-stack-terraform
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    name: terraform ${{ inputs.action }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      # AWS admin creds -> the AWS provider (creates/destroys VPC, ECS, RDS, ALB).
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ap-south-1
+      # Terraform variables, injected from repo secrets.
+      TF_VAR_db_password: ${{ secrets.TF_DB_PASSWORD }}
+      TF_VAR_container_image: ${{ secrets.TF_CONTAINER_IMAGE }}
+      TF_VAR_app_env: ${{ secrets.TF_APP_ENV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      # R2 backend creds are separate from the AWS provider creds, so they are
+      # passed here rather than via the AWS_* env vars above.
+      - name: Terraform init (R2 backend)
+        run: |
+          terraform init \
+            -backend-config="access_key=${{ secrets.TF_R2_ACCESS_KEY }}" \
+            -backend-config="secret_key=${{ secrets.TF_R2_SECRET_KEY }}"
+
+      - name: Terraform ${{ inputs.action }}
+        run: terraform ${{ inputs.action }} -auto-approve

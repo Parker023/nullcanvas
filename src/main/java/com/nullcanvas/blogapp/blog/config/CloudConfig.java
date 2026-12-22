@@ -1,6 +1,7 @@
 package com.nullcanvas.blogapp.blog.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -24,6 +25,7 @@ import java.net.URI;
  * @since 17/06/26
  */
 @Configuration
+@ConditionalOnProperty(name = "app.storage.provider", havingValue = "r2", matchIfMissing = true)
 public class CloudConfig {
 
 	/**

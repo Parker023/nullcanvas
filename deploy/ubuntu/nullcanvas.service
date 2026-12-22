@@ -1,0 +1,24 @@
+[Unit]
+Description=NullCanvas blog API
+After=network-online.target postgresql.service minis3.service
+Wants=network-online.target
+Requires=postgresql.service minis3.service
+
+[Service]
+Type=simple
+User=nullcanvas
+Group=nullcanvas
+EnvironmentFile=/etc/nullcanvas/nullcanvas.env
+WorkingDirectory=/opt/nullcanvas
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -jar /opt/nullcanvas/nullcanvas-blogapp.jar
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nullcanvas
+
+[Install]
+WantedBy=multi-user.target

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Primary;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -24,9 +24,9 @@ import java.util.UUID;
  * @since 17/06/26
  */
 @Service("S3")
+@ConditionalOnProperty(name = "app.storage.provider", havingValue = "r2", matchIfMissing = true)
 @RequiredArgsConstructor
 @Slf4j
-@Primary
 public class S3RemoteResourceManagementService implements RemoteResourceManagementService {
 
 	@Value("${app.r2.bucket-name}")

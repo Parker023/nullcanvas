@@ -1,0 +1,23 @@
+# Copy to terraform.tfvars (gitignored) and fill in real values.
+
+container_image = "472514435377.dkr.ecr.ap-south-1.amazonaws.com/nullcanvas:a148bc2b40721b1924c82051f66adff2f7798a99"
+
+db_password = "CHANGE-ME-strong-password"
+
+# Optional: restore the DB with data instead of an empty schema.
+# db_snapshot_identifier = "nullcanvas-final-snapshot"
+
+app_env = {
+  R2_ENDPOINT        = "https://505dc3a26828d1c7a7451ebad6bf9074.r2.cloudflarestorage.com"
+  R2_ACCESS_KEY      = "..."
+  R2_SECRET_KEY      = "..."
+  R2_PUBLIC_BASE_URL = "https://pub-2072e09fdef44d40b3cde538c631093b.r2.dev"
+  R2_BUCKET_NAME     = "nullcanvas-assets"
+
+  GOOGLE_CLIENT_ID     = "..."
+  GOOGLE_CLIENT_SECRET = "..."
+  GHUB_CLIENT_ID       = "..."
+  GHUB_CLIENT_SECRET   = "..."
+  RESEND_API_KEY       = "..."
+  JWT_SECRET           = "..."
+}

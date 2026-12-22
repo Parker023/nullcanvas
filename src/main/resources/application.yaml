@@ -58,8 +58,8 @@ spring:
 
 
 server:
-  # Cloud Run injects PORT (usually 8080); fall back to 2399 for local runs.
-  port: ${PORT:2399}
+  # Cloud platforms may inject PORT; self-host profile defaults to 8080.
+  port: ${PORT:8080}
   forward-headers-strategy: framework
 
 management:

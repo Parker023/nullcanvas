@@ -1,0 +1,9 @@
+# Terraform state (may contain secrets) and local dirs
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Real variable files with secrets — keep only the .example
+terraform.tfvars
+*.auto.tfvars

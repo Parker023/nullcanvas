@@ -35,7 +35,8 @@ public class CorsConfig {
 		// call the API. Patterns (not plain origins) are used so the *.pages.dev wildcard
 		// works alongside allowCredentials.
 		configuration.setAllowedOriginPatterns(List.of("http://localhost:5173", "http://nullcanvas.blog",
-				"https://nullcanvas.blog", "https://app.nullcanvas.blog", "https://*.pages.dev"));
+				"https://nullcanvas.blog", "https://app.nullcanvas.blog", "https://*.pages.dev",
+				"https://blog-selfhost.nullcanvas.blog"));
 
 		// Permit the standard verbs plus OPTIONS for CORS preflight.
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));

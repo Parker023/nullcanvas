@@ -6,12 +6,13 @@ import com.nullcanvas.blogapp.auth.dto.request.OAuthAuthenticationRequest;
 import com.nullcanvas.blogapp.auth.dto.response.AuthenticationResponse;
 import com.nullcanvas.blogapp.auth.service.AuthenticationService;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -19,6 +20,7 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.Duration;
 
 /**
  * Bridges Spring Security's OAuth2 login success into the application's own token
@@ -81,13 +83,14 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 		AuthenticationResponse authenticationResponse = authenticationService.authenticate(req);
 
 		// Deliver the token as an HttpOnly cookie valid for one hour.
-		Cookie cookie = new Cookie("access_token", authenticationResponse.getToken());
-		cookie.setHttpOnly(true);
-		cookie.setSecure(false);
-		cookie.setPath("/");
-		cookie.setMaxAge(60 * 60);
-
-		response.addCookie(cookie);
+		ResponseCookie cookie = ResponseCookie.from("access_token", authenticationResponse.getToken())
+			.httpOnly(true)
+			.secure(true)
+			.sameSite("Lax")
+			.path("/")
+			.maxAge(Duration.ofHours(1))
+			.build();
+		response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
 		// Send the browser back to the frontend, which reads the cookie to complete
 		// sign-in.
