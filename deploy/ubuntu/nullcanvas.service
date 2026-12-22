@@ -10,7 +10,7 @@ User=nullcanvas
 Group=nullcanvas
 EnvironmentFile=/etc/nullcanvas/nullcanvas.env
 WorkingDirectory=/opt/nullcanvas
-ExecStart=/usr/bin/java -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -jar /opt/nullcanvas/nullcanvas-blogapp.jar
+ExecStart=/usr/bin/java -Xms256m -Xmx1g -XX:+UseG1GC -Xss512k -jar /opt/nullcanvas/nullcanvas-blogapp.jar
 Restart=on-failure
 RestartSec=5
 SuccessExitStatus=143
