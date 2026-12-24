@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -94,7 +93,7 @@ public class BlogMetadataService {
 		blog.setInitializedDraft(false);
 		blog.setSlug(slugGeneratorService.generate(metadataRequest.getTitle()));
 
-		CompletableFuture.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTags()))
+		CompletableFuture.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
 			.join();
 
 		return SaveMetadataResponse.builder().blogPublicId(blog.getPublicId()).status(blog.getStatus()).build();
@@ -121,6 +120,10 @@ public class BlogMetadataService {
 			blog.setCoverImageUrl(metadataRequest.getCoverImageUrl());
 			blog.setVisibility(Visibility.fromString(metadataRequest.getVisibility()));
 			blog.setStatus(BlogStatus.fromString(metadataRequest.getStatus()));
+			// TODO Explore better ways to handle slug updates
+			blog.setSlug(slugGeneratorService.generate(metadataRequest.getTitle()));
+			CompletableFuture.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
+				.join();
 		});
 	}
 

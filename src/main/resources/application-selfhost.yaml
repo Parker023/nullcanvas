@@ -18,7 +18,7 @@ server:
   port: ${PORT:8080}
 
 app:
-  frontend-url: ${FRONTEND_URL:https://nullcanvas.pages.dev}
+  frontend-url: ${FRONTEND_URL:https://nullcanvas.blog}
   storage:
     provider: minis3
   minis3:

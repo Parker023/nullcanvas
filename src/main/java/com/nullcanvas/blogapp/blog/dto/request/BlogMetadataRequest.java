@@ -44,7 +44,7 @@ public class BlogMetadataRequest {
 	/**
 	 * Optional list of tag names to associate with the blog.
 	 */
-	private List<UUID> tags;
+	private List<UUID> tagPublicIds;
 
 	// TODO we are setting status as in_progress in beginning, what if user selected
 	// published or draft in beginning?
