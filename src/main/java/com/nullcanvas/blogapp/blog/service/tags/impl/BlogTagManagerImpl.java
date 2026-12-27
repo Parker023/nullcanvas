@@ -36,13 +36,10 @@ public class BlogTagManagerImpl implements BlogTagManager {
 			tagIds = List.of();
 		}
 
-		log.info("Assigning tags {} to blog {}", tagIds, blogId);
-
 		// get the tags already assigned to the blog
 		List<BlogTag> blogTagsList = blogTagRepository.findAllByBlogPublicIdAndTagPublicIdIn(blogId, tagIds);
 
 		List<UUID> tagIdsInDb = blogTagsList.stream().map(BlogTag::getTagPublicId).toList();
-		log.info("Tags in db {} for blog {}", tagIdsInDb, blogId);
 
 		// get the tag ids that are not in the db
 		Collection<UUID> toBeAddedTags = CollectionUtils.subtract(tagIds, tagIdsInDb);
@@ -61,6 +58,8 @@ public class BlogTagManagerImpl implements BlogTagManager {
 
 		// wait for to delete to complete
 		blogTagDeletes.join();
+		log.info("Blog tags reconciled blogId={} requestedCount={} addedCount={} removedCount={}", blogId,
+				tagIds.size(), toBeAddedTags.size(), toBeRemovedTags.size());
 
 		tagManagementService.handleUsage(tagIds);
 
@@ -76,9 +75,8 @@ public class BlogTagManagerImpl implements BlogTagManager {
 	@Override
 	@Transactional
 	public void removeTagFromBlog(UUID blogId, List<UUID> tagIds) {
-		log.info("Removing tags {} from blog {}", tagIds, blogId);
 		blogTagRepository.deleteAllByBlogPublicIdAndTagPublicIdIn(blogId, tagIds);
-		log.info("Removed tags {} from blog {}", tagIds, blogId);
+		log.info("Blog tag removal completed blogId={} requestedCount={}", blogId, tagIds.size());
 
 	}
 

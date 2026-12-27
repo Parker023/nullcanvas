@@ -61,8 +61,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		// Pull the token out of the access-token cookie, if present.
 		String accessTokenFromCookie = getAccessTokenFromCookie(request.getCookies());
 
-		log.info("access token: {}", accessTokenFromCookie);
-
 		// No token means an anonymous request; let it proceed and be rejected later if
 		// the route is secured.
 		if (StringUtils.isEmpty(accessTokenFromCookie)) {
@@ -92,6 +90,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		catch (Exception ex) {
 			// Any failure (invalid/expired/tampered token) leaves the request
 			// unauthenticated.
+			log.debug("JWT authentication failed for {} {}", request.getMethod(), request.getRequestURI());
 			SecurityContextHolder.clearContext();
 		}
 		filterChain.doFilter(request, response);

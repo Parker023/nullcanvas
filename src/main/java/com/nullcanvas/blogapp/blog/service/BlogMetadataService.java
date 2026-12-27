@@ -93,8 +93,10 @@ public class BlogMetadataService {
 		blog.setInitializedDraft(false);
 		blog.setSlug(slugGeneratorService.generate(metadataRequest.getTitle()));
 
-		CompletableFuture.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
+		CompletableFuture
+			.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
 			.join();
+		log.info("Blog metadata saved blogId={} status={}", blog.getPublicId(), blog.getStatus());
 
 		return SaveMetadataResponse.builder().blogPublicId(blog.getPublicId()).status(blog.getStatus()).build();
 
@@ -102,19 +104,18 @@ public class BlogMetadataService {
 
 	public Page<BlogSummaryResponse> getBlogMetadata(Pageable pageable) {
 		UUID authorId = authUtil.getAuthorIdFromSecurityContext();
-		log.info("Fetching blogs for author {}", authorId);
 		Page<BlogSummaryResponse> metadataResponses = blogRepository
 			.findAllByAuthorPublicIdOrderByCreatedAtDesc(authorId, pageable);
-
-		log.info("Found {} blogs for author {}", metadataResponses.getTotalElements(), authorId);
+		log.debug("Author blog page loaded authorId={} page={} pageSize={} resultCount={} totalCount={}", authorId,
+				pageable.getPageNumber(), pageable.getPageSize(), metadataResponses.getNumberOfElements(),
+				metadataResponses.getTotalElements());
 		return metadataResponses;
 
 	}
 
 	@Transactional
 	public void updateMetadata(BlogMetadataRequest metadataRequest, UUID blogPublicId) {
-		log.info("Updating metadata for blog {}", blogPublicId);
-		blogRepository.findByPublicId(blogPublicId).ifPresent(blog -> {
+		blogRepository.findByPublicId(blogPublicId).ifPresentOrElse(blog -> {
 			blog.setTitle(metadataRequest.getTitle());
 			blog.setSummary(metadataRequest.getSummary());
 			blog.setCoverImageUrl(metadataRequest.getCoverImageUrl());
@@ -122,16 +123,18 @@ public class BlogMetadataService {
 			blog.setStatus(BlogStatus.fromString(metadataRequest.getStatus()));
 			// TODO Explore better ways to handle slug updates
 			blog.setSlug(slugGeneratorService.generate(metadataRequest.getTitle()));
-			CompletableFuture.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
+			CompletableFuture
+				.runAsync(() -> blogTagManager.assignTagToBlog(blog.getPublicId(), metadataRequest.getTagPublicIds()))
 				.join();
-		});
+			log.info("Blog metadata updated blogId={} status={}", blogPublicId, blog.getStatus());
+		}, () -> log.warn("Blog metadata update found no matching record blogId={}", blogPublicId));
 	}
 
 	public List<PublicBlogSummaryResponse> getRecentBlogs() {
-		log.info("Fetching recent blogs");
-
-		return blogRepository.findRecentPublicBlogs(Visibility.PUBLIC, BlogStatus.PUBLISHED,
-				Limit.of(Integer.parseInt(recentPostCount)));
+		List<PublicBlogSummaryResponse> recentBlogs = blogRepository.findRecentPublicBlogs(Visibility.PUBLIC,
+				BlogStatus.PUBLISHED, Limit.of(Integer.parseInt(recentPostCount)));
+		log.debug("Recent public blogs loaded resultCount={}", recentBlogs.size());
+		return recentBlogs;
 
 	}
 
@@ -146,7 +149,7 @@ public class BlogMetadataService {
 			.build();
 
 		blogRepository.save(blog);
-		log.info("Created blog shell {}", blog.getPublicId());
+		log.info("Initialized blog draft blogId={}", blog.getPublicId());
 
 		return BlogShellResponse.builder().blogPublicId(blog.getPublicId()).build();
 

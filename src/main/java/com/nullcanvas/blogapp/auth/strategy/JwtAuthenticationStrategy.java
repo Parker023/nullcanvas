@@ -74,7 +74,7 @@ public class JwtAuthenticationStrategy implements AuthenticationStrategy {
 			throw new InvalidCredentialsException();
 		}
 
-		log.info("{} user is authenticated", user.getEmail());
+		log.info("Password authentication succeeded userId={}", user.getPublicId());
 
 		// Credentials verified: mint a signed token for the session.
 		String token = jwtService.generateToken(user);

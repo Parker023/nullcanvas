@@ -42,13 +42,13 @@ public class EmailService {
 
 			mailSender.send(message);
 
-			log.info("Verification OTP email sent to {}", toEmail);
+			log.info("Verification email sent");
 
 		}
 		catch (Exception ex) {
 			// Log the cause but surface a generic failure so callers don't leak SMTP
 			// details.
-			log.error("Failed to send verification email to {}", toEmail, ex);
+			log.error("Failed to send verification email", ex);
 
 			throw new RuntimeException("Failed to send email");
 		}

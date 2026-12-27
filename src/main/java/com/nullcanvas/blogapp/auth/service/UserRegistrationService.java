@@ -51,9 +51,9 @@ public class UserRegistrationService {
 	 */
 	@Transactional
 	public void register(RegisterRequest request) {
-		log.debug("inside Registration service");
 		// Reject duplicate sign-ups up front.
 		if (userRepository.existsByEmail(request.email())) {
+			log.warn("Registration rejected because the account already exists");
 			throw new UserAlreadyExistsException();
 		}
 		// Map the request to a persistable, unverified user (password hashed inside
@@ -61,7 +61,7 @@ public class UserRegistrationService {
 		User user = translate(request);
 
 		userRepository.save(user);
-		log.info("user {} is registered with null canvas", request.email());
+		log.info("Local account registered userId={}", user.getPublicId());
 
 		// Kick off the email-verification flow by sending the first OTP.
 		otpService.sendVerificationOtp(request.email());
@@ -87,13 +87,14 @@ public class UserRegistrationService {
 
 		// Idempotency: if already verified, do nothing further.
 		if (user.isEmailVerified()) {
-			log.info("{} email already verified", request.email());
+			log.debug("Email verification skipped because account is already verified userId={}", user.getPublicId());
 			return;
 		}
 
 		user.setEmailVerified(true);
 
 		userRepository.save(user);
+		log.info("Email verified userId={}", user.getPublicId());
 
 		// Clean up the now-consumed OTP from the store.
 		otpService.deleteOtp(request.email());

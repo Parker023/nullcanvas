@@ -66,13 +66,12 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 		OAuth2AuthenticationToken token = (OAuth2AuthenticationToken) authentication;
 
 		OAuth2User user = token.getPrincipal();
-		log.debug("Oauth request has come");
 
 		// The registration id ("google"/"github") tells us which provider just
 		// authenticated.
 		String authorizedClientRegistrationId = token.getAuthorizedClientRegistrationId();
 
-		log.info("authorizedClientRegistrationId: {}", authorizedClientRegistrationId);
+		log.debug("OAuth callback received provider={}", authorizedClientRegistrationId);
 
 		// Wrap the provider user into our request type so the OAuth strategy can
 		// find/create the account.
@@ -81,6 +80,8 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
 		// Run our authentication pipeline to mint an application JWT for this user.
 		AuthenticationResponse authenticationResponse = authenticationService.authenticate(req);
+		log.info("OAuth authentication succeeded provider={} userId={}", authorizedClientRegistrationId,
+				authenticationResponse.getUserResponse().getPublicId());
 
 		// Deliver the token as an HttpOnly cookie valid for one hour.
 		ResponseCookie cookie = ResponseCookie.from("access_token", authenticationResponse.getToken())

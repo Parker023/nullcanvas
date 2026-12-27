@@ -48,8 +48,6 @@ public class S3RemoteResourceManagementService implements RemoteResourceManageme
 	@Override
 	@Transactional
 	public String upload(MultipartFile file, RemoteUploadType type, UUID blogId) {
-		log.info("Uploading file {} to S3", file.getName());
-
 		String partition = geyS3Partition(file, blogId, type);
 
 		PutObjectRequest putObjectRequest = PutObjectRequest.builder()
@@ -68,10 +66,13 @@ public class S3RemoteResourceManagementService implements RemoteResourceManageme
 			blogRepository.findByPublicId(blogId).ifPresent(blog -> {
 				blog.setCoverImageUrl(publicUrl);
 			});
+			log.info("Object upload completed provider=R2 blogId={} uploadType={} sizeBytes={}", blogId, type,
+					file.getSize());
 			return publicUrl;
 		}
-		catch (IOException e) {
-			log.error("Error uploading file to object storage", e);
+		catch (IOException | RuntimeException e) {
+			log.error("Object upload failed provider=R2 blogId={} uploadType={} sizeBytes={}", blogId, type,
+					file.getSize(), e);
 			throw new RuntimeException(e);
 		}
 	}

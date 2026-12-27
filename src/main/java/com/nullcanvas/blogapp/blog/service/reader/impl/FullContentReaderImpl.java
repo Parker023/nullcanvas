@@ -51,7 +51,7 @@ public class FullContentReaderImpl implements FullContentReader {
 	 */
 	@Override
 	public FullContentResponse read(UUID blogId) {
-		log.info("Reading full content for blog {}", blogId);
+		log.debug("Reading full content blogId={}", blogId);
 		Blog blog = blogRepository.findByPublicId(blogId).orElseThrow(BlogNotFoundException::new);
 		return FullContentResponse.builder().metadata(toMetadata(blog)).content(parseContent(blog)).build();
 	}

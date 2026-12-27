@@ -57,6 +57,7 @@ public class TagManagementServiceImpl implements TagManagementService {
 		Tag tag = Tag.builder().name(tagName).slug(slugGenerator.generate(tagName)).build();
 
 		tagRepository.save(tag);
+		log.info("Tag created tagId={}", tag.getPublicId());
 
 		return TagDetailsResponse.builder().tagPublicId(tag.getPublicId()).name(tag.getName()).build();
 
@@ -68,9 +69,13 @@ public class TagManagementServiceImpl implements TagManagementService {
 		if (tagPublicId == null)
 			throw new IllegalArgumentException("Tag public id cannot be null");
 
-		tagRepository.deleteByPublicId(tagPublicId);
-
-		log.info("Tag with public id {} deleted", tagPublicId);
+		long deletedRows = tagRepository.deleteByPublicId(tagPublicId);
+		if (deletedRows == 0) {
+			log.warn("Tag deletion found no matching record tagId={}", tagPublicId);
+		}
+		else {
+			log.info("Tag deleted tagId={}", tagPublicId);
+		}
 
 	}
 
@@ -78,7 +83,7 @@ public class TagManagementServiceImpl implements TagManagementService {
 	public List<TagDetailsResponse> getTags() {
 
 		List<Tag> tags = tagRepository.findAll();
-		log.info("Found {} tags", tags.size());
+		log.debug("Tag list loaded resultCount={}", tags.size());
 		if (tags.isEmpty())
 			return List.of();
 

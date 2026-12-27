@@ -20,6 +20,7 @@ id nullcanvas >/dev/null 2>&1 || useradd --system --home-dir /var/lib/nullcanvas
 install -d -o root -g root -m 755 /opt/nullcanvas
 install -d -o root -g nullcanvas -m 750 /etc/nullcanvas
 install -d -o nullcanvas -g nullcanvas -m 750 /var/lib/nullcanvas
+install -d -o nullcanvas -g nullcanvas -m 750 /var/lib/nullcanvas/logs
 install -o root -g nullcanvas -m 640 "$ENV_SOURCE" /etc/nullcanvas/nullcanvas.env
 install -o root -g root -m 644 "$JAR_PATH" /opt/nullcanvas/nullcanvas-blogapp.jar
 

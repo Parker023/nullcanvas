@@ -9,6 +9,7 @@ Type=simple
 User=nullcanvas
 Group=nullcanvas
 EnvironmentFile=/etc/nullcanvas/nullcanvas.env
+Environment=LOG_DIR=/var/lib/nullcanvas/logs
 WorkingDirectory=/opt/nullcanvas
 ExecStart=/usr/bin/java -Xms256m -Xmx1g -XX:+UseG1GC -Xss512k -jar /opt/nullcanvas/nullcanvas-blogapp.jar
 Restart=on-failure

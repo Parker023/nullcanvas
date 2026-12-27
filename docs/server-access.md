@@ -22,7 +22,7 @@ file:
 ```bash
 deploy/ubuntu/deploy.sh \
   anirudh@100.104.194.114 \
-  /path/to/private/nullcanvas.env
+   ~/.config/nullcanvas/nullcanvas.env
 ```
 
 The env file must contain the current production settings and stay outside Git.

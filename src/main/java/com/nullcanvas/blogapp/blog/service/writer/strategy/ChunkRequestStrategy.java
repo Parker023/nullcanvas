@@ -92,6 +92,8 @@ public class ChunkRequestStrategy implements BlogContentHandleStrategy {
 		ChunkStore chunkStore = prepareChunkStore(request, blogPublicId);
 
 		ChunkStore savedChunk = chunkStoreRepository.saveAndFlush(chunkStore);
+		log.debug("Blog content chunk saved blogId={} sequence={} finalChunk={}", blogPublicId,
+				savedChunk.getChunkSeq(), savedChunk.isFinalChunk());
 
 		// Only once the final chunk lands, do we have the whole body to assemble.
 		if (savedChunk.isFinalChunk()) {
@@ -99,7 +101,7 @@ public class ChunkRequestStrategy implements BlogContentHandleStrategy {
 			List<ChunkStore> chunkStores = chunkStoreRepository.findAllByBlogPublicId(blogPublicId);
 			JsonNode assembledContent = assembleChunks(chunkStores);
 
-			log.info("{} chunks for {} aggregated", chunkStores.size(), blogPublicId);
+			log.info("Chunked blog content assembled blogId={} chunkCount={}", blogPublicId, chunkStores.size());
 			// Reuse the full-content strategy to write the assembled body onto the blog.
 			FullContentRequest fullContentRequest = FullContentRequest.builder().content(assembledContent).build();
 			fullRequestStrategy.handle(fullContentRequest, blogPublicId);

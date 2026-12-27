@@ -38,10 +38,13 @@ public class MiniS3RemoteResourceManagementService implements RemoteResourceMana
 		try {
 			storageClient.put(key, file.getContentType(), file.getBytes());
 		}
-		catch (IOException exception) {
-			log.error("Error uploading file to MiniS3", exception);
+		catch (IOException | RuntimeException exception) {
+			log.error("Object upload failed provider=MiniS3 blogId={} uploadType={} sizeBytes={}", blogId, type,
+					file.getSize(), exception);
 			throw new IllegalStateException("Unable to upload object to MiniS3", exception);
 		}
+		log.info("Object upload completed provider=MiniS3 blogId={} uploadType={} sizeBytes={}", blogId, type,
+				file.getSize());
 
 		String publicUrl = publicApiUrl + "/v1/resources/public/" + key;
 		if (type == RemoteUploadType.COVER_IMAGE) {

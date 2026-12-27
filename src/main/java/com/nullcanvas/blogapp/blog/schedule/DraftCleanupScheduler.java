@@ -22,7 +22,9 @@ public class DraftCleanupScheduler {
 
 		int deleted = blogManagementService.cleanupAbandonedDrafts();
 
-		log.info("Deleted {} abandoned drafts", deleted);
+		if (deleted == 0) {
+			log.debug("Abandoned draft cleanup completed deletedCount=0");
+		}
 	}
 
 }

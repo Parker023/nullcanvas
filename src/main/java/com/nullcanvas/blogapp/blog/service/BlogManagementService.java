@@ -23,16 +23,16 @@ public class BlogManagementService {
 
 	@Transactional
 	public void deleteBlog(UUID blogId) {
-		log.info("Deleting blog with id {}", blogId);
-		long deletedRoes = blogRepository.deleteByPublicId(blogId);
-
-		log.info("Blog with id {} deleted", blogId);
+		long deletedRows = blogRepository.deleteByPublicId(blogId);
+		if (deletedRows == 0) {
+			log.warn("Blog deletion found no matching record blogId={}", blogId);
+			return;
+		}
+		log.info("Blog deleted blogId={} rows={}", blogId, deletedRows);
 	}
 
 	@Transactional
 	public void updateBlog(UUID blogId) {
-		log.info("Updating blog with id {}", blogId);
-
 	}
 
 	@Transactional
@@ -40,7 +40,11 @@ public class BlogManagementService {
 
 		Instant cutoff = Instant.now().minus(1, ChronoUnit.DAYS);
 
-		return blogRepository.deleteAbandonedDrafts(cutoff);
+		int deleted = blogRepository.deleteAbandonedDrafts(cutoff);
+		if (deleted > 0) {
+			log.info("Abandoned draft cleanup completed deletedCount={}", deleted);
+		}
+		return deleted;
 	}
 
 }

@@ -8,6 +8,7 @@ import com.nullcanvas.blogapp.blog.exception.BlogNotFoundException;
 import com.nullcanvas.blogapp.blog.exception.InvalidRequestTypeException;
 import com.nullcanvas.blogapp.blog.model.Blog;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import java.util.UUID;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FullRequestStrategy implements BlogContentHandleStrategy {
 
 	/** Persistence for blogs. */
@@ -62,6 +64,7 @@ public class FullRequestStrategy implements BlogContentHandleStrategy {
 		// Persist the content as a JSON string and record its length for size tracking.
 		blog.setContentJson(content.toString());
 		blog.setContentSize((long) StringUtils.length(content.toString()));
+		log.info("Blog content saved blogId={} contentSize={}", blogPublicId, blog.getContentSize());
 
 	}
 

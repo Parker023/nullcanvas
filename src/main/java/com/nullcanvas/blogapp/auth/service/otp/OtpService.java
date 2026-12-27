@@ -74,6 +74,7 @@ public class OtpService {
 
 		// Store the OTP keyed by email; the cache evicts it automatically after the TTL.
 		otpCache.put(email, otp);
+		log.debug("Verification code issued; recipient and code omitted from logs");
 
 		// Send the email off the request thread so the caller isn't blocked on SMTP.
 		CompletableFuture.runAsync(() -> {
@@ -163,7 +164,7 @@ public class OtpService {
 	 */
 	public void resendOtp(ResendOtpRequest request) {
 
-		log.info("otp re-sending for {}", request.email());
+		log.info("Verification code resend requested");
 		// Invalidate the previous OTP so a resend cannot leave two valid codes.
 		otpCache.invalidate(request.email());
 
