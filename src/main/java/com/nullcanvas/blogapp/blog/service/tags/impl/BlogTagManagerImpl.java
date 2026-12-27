@@ -32,6 +32,10 @@ public class BlogTagManagerImpl implements BlogTagManager {
 	@Override
 	@Transactional
 	public void assignTagToBlog(UUID blogId, List<UUID> tagIds) {
+		if (tagIds == null) {
+			tagIds = List.of();
+		}
+
 		log.info("Assigning tags {} to blog {}", tagIds, blogId);
 
 		// get the tags already assigned to the blog

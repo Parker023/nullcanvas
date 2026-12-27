@@ -38,7 +38,7 @@ From the blogapp repository on the Mac:
 deploy/ubuntu/deploy-frontend.sh \
   anirudh@100.104.194.114 \
   https://app.nullcanvas.blog \
-  /Users/you/IdeaProjects/projects/nullcanvas-fe/nullcanvas-ui
+  /Users/shanmukhaanirudhtalluri/IdeaProjects/projects/nullcanvas-fe/nullcanvas-ui
 ```
 
 The script installs frontend dependencies, builds with `VITE_API_URL` set to
